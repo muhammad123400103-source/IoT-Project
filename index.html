@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Boat Monitor</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+        
+        body {
+            background: #0b1421;
+            color: #e8eef7;
+            min-height: 100vh;
+        }
+        
+        button {
+            font: inherit;
+        }
+        
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* SIDEBAR */
+        
+        .sidebar {
+            width: 240px;
+            flex-shrink: 0;
+            background: #111e2e;
+            border-right: 1px solid #223349;
+            padding: 25px 18px;
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 38px;
+        }
+        
+        .logo {
+            width: 43px;
+            height: 43px;
+            background: #173b52;
+            border: 1px solid #28526c;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+        }
+        
+        .brand h2 {
+            font-size: 17px;
+            font-weight: 600;
+        }
+        
+        .brand small {
+            color: #8496ab;
+            font-size: 11px;
+            display: block;
+            margin-top: 3px;
+        }
+        
+        .nav-title {
+            font-size: 11px;
+            color: #72869e;
+            margin: 20px 10px 10px;
+            letter-spacing: 1px;
+        }
+        
+        .nav-item {
+            padding: 13px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            color: #91a4ba;
+            cursor: pointer;
+            transition: .2s;
+            user-select: none;
+        }
+        
+        .nav-item:hover,
+        .nav-item.active {
+            background: #1c3047;
+            color: #62c9df;
+        }
+        /* MAIN */
+        
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 32px;
+            max-width: 1400px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 25px;
+            margin-bottom: 6px;
+        }
+        
+        .header p {
+            color: #8093a9;
+            font-size: 14px;
+        }
+        /* CONNECTION */
+        
+        .connection {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border: 1px solid #29394c;
+            border-radius: 20px;
+            color: #96a8bd;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #e5a53c;
+        }
+        /* PAGE NAVIGATION */
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        /* ==============================
+   DASHBOARD
+   ============================== */
+        
+        .dash-header {
+            margin-bottom: 28px;
+        }
+        
+        .dash-header h1 {
+            font-size: 27px;
+            letter-spacing: -0.5px;
+        }
+        
+        .dash-header p {
+            margin-top: 7px;
+        }
+        /* SENSOR GRID */
+        
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+        /* SENSOR PANELS */
+        
+        .sensor-panel {
+            position: relative;
+            overflow: hidden;
+            min-height: 238px;
+            padding: 26px;
+            border-radius: 18px;
+            border: 1px solid #293d54;
+            background: linear-gradient(145deg, #17283d, #122033 75%);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+        }
+        
+        .sensor-panel>*:not(.panel-decoration) {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .sensor-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .sensor-symbol {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+        }
+        
+        .sensor-symbol svg {
+            width: 26px;
+            height: 26px;
+        }
+        
+        .turbidity-symbol {
+            color: #58c7e5;
+            background: rgba(50, 158, 195, .14);
+            border: 1px solid rgba(74, 186, 220, .18);
+        }
+        
+        .temperature-symbol {
+            color: #ffb56f;
+            background: rgba(239, 145, 71, .13);
+            border: 1px solid rgba(239, 145, 71, .18);
+        }
+        
+        .sensor-heading h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #e5edf7;
+        }
+        
+        .sensor-subtitle {
+            display: block;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #8195ad;
+        }
+        /* SENSOR VALUE */
+        
+        .sensor-reading {
+            display: flex;
+            align-items: baseline;
+            gap: 9px;
+            margin-top: 26px;
+            margin-bottom: 20px;
+        }
+        
+        .sensor-reading>span:first-child {
+            font-size: 43px;
+            font-weight: 650;
+            letter-spacing: -1.5px;
+            line-height: 1;
+            color: #f2f6fb;
+        }
+        
+        .reading-unit {
+            font-size: 15px;
+            color: #92a8bf;
+            font-weight: 500;
+        }
+        /* CATEGORY */
+        
+        .sensor-bottom {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid rgba(139, 164, 191, .12);
+            padding-top: 16px;
+        }
+        
+        .category-label {
+            font-size: 12px;
+            color: #8195ac;
+        }
+        
+        .category-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: #b7c8da;
+        }
+        /* PANEL DECORATION */
+        
+        .panel-decoration {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        
+        .turbidity-decoration {
+            width: 190px;
+            height: 190px;
+            right: -70px;
+            top: 45px;
+            border: 1px solid rgba(63, 173, 213, .08);
+            background: radial-gradient( circle, rgba(50, 154, 198, .09), rgba(50, 154, 198, .015) 70%, transparent);
+        }
+        
+        .temperature-decoration {
+            width: 190px;
+            height: 190px;
+            right: -70px;
+            top: 45px;
+            border: 1px solid rgba(242, 162, 91, .08);
+            background: radial-gradient( circle, rgba(238, 151, 78, .08), rgba(238, 151, 78, .015) 70%, transparent);
+        }
+        /* WATER QUALITY SUMMARY */
+        
+        .water-summary {
+            margin-top: 23px;
+            padding: 25px 28px;
+            border-radius: 18px;
+            border: 1px solid #293d54;
+            background: linear-gradient(110deg, #16283c, #142337);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .summary-left {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+        }
+        
+        .summary-icon {
+            width: 53px;
+            height: 53px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            background: rgba(65, 158, 192, .12);
+            color: #63c3df;
+            border: 1px solid rgba(65, 158, 192, .16);
+        }
+        
+        .summary-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+        
+        .summary-label {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: #6f91aa;
+            margin-bottom: 8px;
+        }
+        
+        .summary-left h2 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #e6eef7;
+        }
+        
+        .summary-left p {
+            margin-top: 7px;
+            font-size: 12px;
+            color: #849ab1;
+            line-height: 1.6;
+            max-width: 420px;
+        }
+        
+        .summary-result {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 17px;
+            border-radius: 12px;
+            background: #1c3046;
+            border: 1px solid #30465c;
+            color: #b9c9da;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .result-indicator {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #e1a448;
+            box-shadow: 0 0 10px rgba(225, 164, 72, .18);
+        }
+        /* ==============================
+   BOAT CONTROL
+   ============================== */
+        
+        .control-card {
+            margin-top: 20px;
+            background: #142235;
+            border: 1px solid #23364c;
+            border-radius: 16px;
+            padding: 24px;
+        }
+        
+        .control-header {
+            margin-bottom: 24px;
+        }
+        
+        .control-header h2 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        
+        .control-header p {
+            font-size: 13px;
+            color: #8396ad;
+        }
+        /* DIRECTION PAD */
+        
+        .pad {
+            width: 280px;
+            max-width: 100%;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .control-btn {
+            height: 78px;
+            border: 1px solid #30465e;
+            border-radius: 15px;
+            background: #21364e;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: .15s;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .control-btn:hover {
+            background: #2d4965;
+        }
+        
+        .control-btn:active,
+        .control-btn.pressed {
+            background: #36738a;
+            transform: scale(.96);
+        }
+        
+        .control-btn .arrow {
+            font-size: 27px;
+            line-height: 28px;
+        }
+        
+        .control-btn span:last-child {
+            font-size: 11px;
+            letter-spacing: .6px;
+        }
+        
+        .stop-btn {
+            background: #873636;
+            border-color: #a34949;
+        }
+        
+        .stop-btn:hover,
+        .stop-btn.pressed {
+            background: #b74343;
+        }
+        
+        .empty {
+            visibility: hidden;
+        }
+        /* COMMAND STATUS */
+        
+        .control-status {
+            margin-top: 24px;
+            text-align: center;
+            padding: 13px;
+            border-radius: 10px;
+            background: #101d2c;
+            color: #91a4b9;
+            font-size: 13px;
+        }
+        
+        .control-status strong {
+            color: #e6edf6;
+        }
+        /* FOOTER */
+        
+        .footer {
+            margin-top: 30px;
+            color: #60748c;
+            font-size: 11px;
+            text-align: center;
+        }
+        /* ==============================
+           STATISTICS & DATA
+           ============================== */
+        
+        .stats-intro {
+            color: #8296ad;
+            font-size: 13px;
+            margin: -12px 0 22px;
+        }
+        
+        .stats-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .stats-card,
+        .chart-card,
+        .table-card {
+            background: linear-gradient(145deg, #17283d, #122033);
+            border: 1px solid #293d54;
+            border-radius: 16px;
+            padding: 20px;
+        }
+        
+        .stats-card .stat-label {
+            color: #8296ad;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .stats-card .stat-value {
+            color: #eef5fc;
+            font-size: 26px;
+            font-weight: 650;
+        }
+        
+        .stats-card .stat-unit {
+            color: #91a8bf;
+            font-size: 13px;
+            margin-left: 5px;
+        }
+        
+        .stats-card .stat-note {
+            color: #71879f;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        
+        .chart-subtitle {
+            font-size: 12px;
+            color: #8094ab;
+            margin-bottom: 15px;
+        }
+        
+        .chart-wrap {
+            position: relative;
+            height: 260px;
+            width: 100%;
+        }
+        
+        .chart-wrap canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .chart-empty {
+            color: #6f849c;
+            font-size: 12px;
+            text-align: center;
+            padding-top: 6px;
+        }
+        
+        .data-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: end;
+        }
+        
+        .filter-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            color: #8196ad;
+            font-size: 11px;
+        }
+        
+        .filter-field input {
+            color: #dce8f5;
+            background: #0e1a29;
+            border: 1px solid #30445a;
+            border-radius: 9px;
+            padding: 9px 10px;
+            font: inherit;
+        }
+        
+        .action-btn {
+            border: 1px solid #31516a;
+            border-radius: 9px;
+            background: #1d354c;
+            color: #dceaf7;
+            padding: 10px 13px;
+            cursor: pointer;
+        }
+        
+        .action-btn:hover {
+            background: #294964;
+        }
+        
+        .table-scroll {
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 520px;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(139, 164, 191, .12);
+            font-size: 12px;
+        }
+        
+        .data-table th {
+            color: #8196ad;
+            font-weight: 600;
+        }
+        
+        .data-table td {
+            color: #c7d5e4;
+        }
+        
+        .empty-row td {
+            text-align: center;
+            padding: 28px 12px;
+            color: #71869e;
+        }
+        
+        .stats-meta {
+            color: #72869d;
+            font-size: 11px;
+            margin-top: 12px;
+        }
+        
+        .data-state {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #94a8bd;
+            font-size: 12px;
+        }
+        
+        .data-state-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e1a448;
+            display: inline-block;
+        }
+        
+        .data-state.live .data-state-dot {
+            background: #43c78a;
+            box-shadow: 0 0 8px rgba(67, 199, 138, .25);
+        }
+        
+        @media(max-width:900px) {
+            .stats-summary-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media(max-width:750px) {
+            .stats-summary-grid {
+                grid-template-columns: 1fr;
+            }
+            .chart-wrap {
+                height: 230px;
+            }
+            .stats-card,
+            .chart-card,
+            .table-card {
+                padding: 17px;
+            }
+        }
+        /* ==============================
+   RESPONSIVE
+   ============================== */
+        
+        @media (max-width: 900px) {
+            .sensor-panel {
+                padding: 22px;
+            }
+            .water-summary {
+                align-items: flex-start;
+            }
+            .summary-result {
+                white-space: normal;
+                text-align: center;
+            }
+        }
+        
+        @media (max-width: 750px) {
+            .app {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid #223349;
+            }
+            .brand {
+                margin-bottom: 14px;
+            }
+            .nav-title {
+                display: none;
+            }
+            .nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .nav-item {
+                margin: 0;
+                padding: 10px 14px;
+                font-size: 13px;
+            }
+            .main {
+                padding: 22px 16px;
+            }
+            .header h1 {
+                font-size: 21px;
+            }
+            .dash-header h1 {
+                font-size: 22px;
+            }
+            .sensor-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .sensor-panel {
+                min-height: 215px;
+            }
+            .sensor-reading>span:first-child {
+                font-size: 38px;
+            }
+            .water-summary {
+                flex-direction: column;
+                padding: 22px;
+                gap: 20px;
+            }
+            .summary-left {
+                align-items: flex-start;
+            }
+            .summary-result {
+                width: 100%;
+                justify-content: center;
+            }
+            .quality {
+                grid-column: auto;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .connection {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+            .sensor-panel {
+                padding: 20px;
+            }
+            .summary-left h2 {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="logo">⛵</div>
+                <div>
+                    <h2>IoT Boat Monitor</h2>
+                    <small>Water Monitoring System</small>
+                </div>
+            </div>
+
+            <div class="nav-title">MENU</div>
+
+            <div class="nav">
+                <div class="nav-item active" onclick="showPage('dashboard', this)">
+                    ◫ &nbsp; Dashboard
+                </div>
+
+                <div class="nav-item" onclick="showPage('control', this)">
+                    ⌘ &nbsp; Kontrol Perahu
+                </div>
+
+                <div class="nav-item" onclick="showPage('stats', this)">
+                    ◷ &nbsp; Statistik &amp; Data
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main">
+
+            <!-- ================= DASHBOARD ================= -->
+            <div class="section active" id="dashboard">
+
+                <div class="header dash-header">
+                    <div>
+                        <h1>Dashboard Monitoring</h1>
+                        <p>Pemantauan kondisi perairan secara real-time</p>
+                    </div>
+
+                    <div class="connection" id="connectionBadge">
+                        <span class="dot" id="connectionDot"></span>
+                        <span id="connectionText">Menunggu ESP32</span>
+                    </div>
+                </div>
+
+                <div class="sensor-grid">
+
+                    <!-- TURBIDITY -->
+                    <div class="sensor-panel turbidity-panel">
+
+                        <div class="sensor-heading">
+                            <div class="sensor-symbol turbidity-symbol">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M3 8C5 6 7 10 9 8S13 6 15 8S19 10 21 8"
+                                      stroke="currentColor" stroke-width="1.8"
+                                      stroke-linecap="round"/>
+                                <path d="M3 13C5 11 7 15 9 13S13 11 15 13S19 15 21 13"
+                                      stroke="currentColor" stroke-width="1.8"
+                                      stroke-linecap="round"/>
+                                <path d="M3 18C5 16 7 20 9 18S13 16 15 18S19 20 21 18"
+                                      stroke="currentColor" stroke-width="1.8"
+                                      stroke-linecap="round"/>
+                            </svg>
+                            </div>
+
+                            <div>
+                                <h3>Kekeruhan Air</h3>
+                                <span class="sensor-subtitle">Turbidity</span>
+                            </div>
+                        </div>
+
+                        <div class="sensor-reading">
+                            <span id="turbidity">--</span>
+                            <span class="reading-unit">ADC</span>
+                        </div>
+
+                        <div class="sensor-bottom">
+                            <span class="category-label">Kategori</span>
+                            <span class="category-value" id="turbidityCategory">
+                            Menunggu data
+                        </span>
+                        </div>
+
+                        <div class="panel-decoration turbidity-decoration"></div>
+                    </div>
+
+                    <!-- TEMPERATURE -->
+                    <div class="sensor-panel temperature-panel">
+
+                        <div class="sensor-heading">
+                            <div class="sensor-symbol temperature-symbol">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0Z"
+                                      stroke="currentColor" stroke-width="1.8"
+                                      stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M12 8v9"
+                                      stroke="currentColor"
+                                      stroke-width="2"
+                                      stroke-linecap="round"/>
+                                <circle cx="12" cy="18" r="1.8" fill="currentColor"/>
+                            </svg>
+                            </div>
+
+                            <div>
+                                <h3>Suhu Air</h3>
+                                <span class="sensor-subtitle">Water Temperature</span>
+                            </div>
+                        </div>
+
+                        <div class="sensor-reading">
+                            <span id="temperature">--</span>
+                            <span class="reading-unit">°C</span>
+                        </div>
+
+                        <div class="sensor-bottom">
+                            <span class="category-label">Kategori</span>
+                            <span class="category-value" id="temperatureCategory">
+                            Menunggu data
+                        </span>
+                        </div>
+
+                        <div class="panel-decoration temperature-decoration"></div>
+                    </div>
+
+                </div>
+
+                <!-- WATER QUALITY SUMMARY -->
+                <div class="water-summary">
+
+                    <div class="summary-left">
+
+                        <div class="summary-icon">
+                            <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3C12 3 5.5 11 5.5 15.2a6.5 6.5 0 0 0 13 0C18.5 11 12 3 12 3Z"
+                                  stroke="currentColor" stroke-width="1.7"
+                                  stroke-linejoin="round"/>
+                            <path d="M9 16.5c.5 1.2 1.4 1.8 2.8 2"
+                                  stroke="currentColor" stroke-width="1.7"
+                                  stroke-linecap="round"/>
+                        </svg>
+                        </div>
+
+                        <div>
+                            <span class="summary-label">HASIL PEMANTAUAN</span>
+                            <h2>Penilaian Kualitas Air</h2>
+                            <p id="qualityDesc">
+                                Hasil penilaian akan ditampilkan setelah pengukuran tersedia.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="summary-result" id="qualityResult">
+                        <span class="result-indicator"></span>
+                        <span>Menunggu Pengukuran</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ================= BOAT CONTROL ================= -->
+            <div class="section" id="control">
+
+                <div class="header">
+                    <div>
+                        <h1>Kontrol Perahu</h1>
+                        <p>Kendalikan pergerakan perahu melalui perangkat ini</p>
+                    </div>
+                </div>
+
+                <div class="card control-card">
+
+                    <div class="control-header">
+                        <h2>Kontrol Arah</h2>
+                        <p>Tekan dan tahan tombol untuk menggerakkan perahu.</p>
+                    </div>
+
+                    <div class="pad">
+
+                        <div class="empty"></div>
+
+                        <button class="control-btn" data-command="forward">
+                        <span class="arrow">↑</span>
+                        <span>MAJU</span>
+                    </button>
+
+                        <div class="empty"></div>
+
+                        <button class="control-btn" data-command="left">
+                        <span class="arrow">←</span>
+                        <span>KIRI</span>
+                    </button>
+
+                        <button class="control-btn stop-btn" data-command="stop">
+                        <span class="arrow">■</span>
+                        <span>STOP</span>
+                    </button>
+
+                        <button class="control-btn" data-command="right">
+                        <span class="arrow">→</span>
+                        <span>KANAN</span>
+                    </button>
+
+                        <div class="empty"></div>
+
+                        <button class="control-btn" data-command="backward">
+                        <span class="arrow">↓</span>
+                        <span>MUNDUR</span>
+                    </button>
+
+                        <div class="empty"></div>
+
+                    </div>
+
+                    <div class="control-status" id="controlStatus">
+                        Status perintah: <strong>Berhenti</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= STATISTICS & DATA ================= -->
+            <div class="section" id="stats">
+                <div class="header">
+                    <div>
+                        <h1>Statistik &amp; Data</h1>
+                        <p>Riwayat dan analisis hasil pengukuran sensor</p>
+                    </div>
+                    <div class="data-state" id="statsDataState"><span class="data-state-dot"></span><span>Menunggu data sensor</span></div>
+                </div>
+                <p class="stats-intro">Data suhu dan kekeruhan yang diterima dari ESP32 akan ditampilkan dan direkam di halaman ini.</p>
+                <div class="stats-summary-grid">
+                    <div class="stats-card">
+                        <div class="stat-label">Total Data Tersimpan</div>
+                        <div class="stat-value" id="totalRecords">0<span class="stat-unit">data</span></div>
+                        <div class="stat-note">Jumlah pembacaan sensor yang diterima</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stat-label">Suhu Terakhir</div>
+                        <div class="stat-value" id="statsTemp">--<span class="stat-unit">°C</span></div>
+                        <div class="stat-note" id="statsTempTime">Belum ada pembacaan</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stat-label">Kekeruhan Terakhir</div>
+                        <div class="stat-value" id="statsTurbidity">--<span class="stat-unit">ADC</span></div>
+                        <div class="stat-note" id="statsTurbidityTime">Belum ada pembacaan</div>
+                    </div>
+                </div>
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Grafik Suhu Air</h3>
+                        <p class="chart-subtitle">Perubahan suhu berdasarkan waktu (°C)</p>
+                        <div class="chart-wrap"><canvas id="temperatureChart" aria-label="Grafik suhu air"></canvas></div>
+                        <div class="chart-empty" id="temperatureChartEmpty">Grafik akan tampil setelah data sensor diterima.</div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Grafik Kekeruhan Air</h3>
+                        <p class="chart-subtitle">Perubahan nilai ADC turbidity berdasarkan waktu</p>
+                        <div class="chart-wrap"><canvas id="turbidityChart" aria-label="Grafik kekeruhan air"></canvas></div>
+                        <div class="chart-empty" id="turbidityChartEmpty">Grafik akan tampil setelah data sensor diterima.</div>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <div class="data-toolbar">
+                        <div>
+                            <h3 class="chart-title">Riwayat Pengukuran</h3>
+                            <p class="chart-subtitle" style="margin:5px 0 0">Daftar data sensor berdasarkan waktu penerimaan</p>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-field">Dari tanggal<input type="date" id="filterStart"></label>
+                            <label class="filter-field">Sampai tanggal<input type="date" id="filterEnd"></label>
+                            <button class="action-btn" id="clearFilters" type="button">Reset Filter</button>
+                            <button class="action-btn" id="exportCsv" type="button">Export CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Waktu</th>
+                                    <th>Suhu (°C)</th>
+                                    <th>Turbidity (ADC)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody">
+                                <tr class="empty-row">
+                                    <td colspan="4">Belum ada data sensor. Tabel akan terisi setelah ESP32 terhubung.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="stats-meta" id="tableMeta">Menampilkan 0 data</div>
+                </div>
+            </div>
+            <div class="footer">
+                IoT Boat Monitor · Water Monitoring System
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        /* ==============================
+                                                           NAVIGATION
+                                                           ============================== */
+
+        function showPage(page, element) {
+
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            document.getElementById(page).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            element.classList.add('active');
+        }
+
+        /* ==============================
+           BOAT CONTROL UI
+           ============================== */
+
+        /* Catatan:
+           Ini masih simulasi tampilan perintah.
+           Belum mengirim perintah ke ESP32.
+        */
+
+
+        /* ==============================
+           BOAT CONTROL
+           TERHUBUNG KE FLASK BACKEND
+           ============================== */
+
+        const buttons = document.querySelectorAll('.control-btn');
+        const controlStatus = document.getElementById('controlStatus');
+
+        let currentCommand = 'stop';
+        let controlInterval = null;
+        const motorSpeed = 180;
+
+        const labels = {
+            forward: 'Maju',
+            backward: 'Mundur',
+            left: 'Belok kiri',
+            right: 'Belok kanan',
+            stop: 'Berhenti'
+        };
+
+        // Mengirim perintah ke Flask
+        async function sendControlCommand(command) {
+            try {
+                const response = await fetch('/api/control', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        command: command,
+                        speed: command === 'stop' ? 0 : motorSpeed
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Perintah gagal dikirim');
+                }
+
+                const result = await response.json();
+
+                console.log('Perintah diterima Flask:', result);
+
+                controlStatus.innerHTML =
+                    'Status perintah: <strong>' +
+                    labels[command] +
+                    '</strong>';
+
+            } catch (error) {
+                console.error('Kontrol gagal:', error);
+
+                controlStatus.innerHTML =
+                    'Status: <strong>Koneksi backend gagal</strong>';
+            }
+        }
+
+        // Mengubah tampilan tombol
+        function setCommand(command) {
+            currentCommand = command;
+
+            buttons.forEach(button => {
+                button.classList.remove('pressed');
+            });
+
+            const activeButton = document.querySelector(
+                `[data-command="${command}"]`
+            );
+
+            if (activeButton) {
+                activeButton.classList.add('pressed');
+            }
+
+            controlStatus.innerHTML =
+                'Status perintah: <strong>' + labels[command] + '</strong>';
+        }
+
+        // Menghentikan pengiriman perintah berulang
+        function stopControlInterval() {
+            if (controlInterval !== null) {
+                clearInterval(controlInterval);
+                controlInterval = null;
+            }
+        }
+
+        // Menghentikan perahu
+        function releaseControl() {
+            stopControlInterval();
+
+            if (currentCommand !== 'stop') {
+                setCommand('stop');
+                sendControlCommand('stop');
+            }
+        }
+
+        // Mengaktifkan tombol kontrol
+        buttons.forEach(button => {
+
+            const command = button.dataset.command;
+
+            // Tombol STOP
+            if (command === 'stop') {
+                button.addEventListener('click', () => {
+                    stopControlInterval();
+                    setCommand('stop');
+                    sendControlCommand('stop');
+                });
+
+                return;
+            }
+
+            // Tekan dan tahan tombol arah
+            button.addEventListener('pointerdown', event => {
+                event.preventDefault();
+
+                stopControlInterval();
+
+                if (button.setPointerCapture) {
+                    button.setPointerCapture(event.pointerId);
+                }
+
+                setCommand(command);
+
+                // Kirim perintah pertama
+                sendControlCommand(command);
+
+                // Kirim ulang setiap 250 ms selama tombol ditahan
+                controlInterval = setInterval(() => {
+                    sendControlCommand(command);
+                }, 250);
+            });
+
+            // Lepaskan tombol = STOP
+            button.addEventListener('pointerup', releaseControl);
+            button.addEventListener('pointercancel', releaseControl);
+            button.addEventListener('lostpointercapture', releaseControl);
+
+        });
+
+        // Jika tab ditinggalkan, kirim perintah STOP
+        window.addEventListener('blur', releaseControl);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                releaseControl();
+            }
+        });
+
+        // Dashboard sensor belum terhubung ke ESP32. Nilai tetap "--" sampai data sensor aktual tersedia.
+
+        /* ==============================
+           STATISTICS PAGE (READY FOR SENSOR DATA)
+           ============================== */
+        // This page does not create sample measurements. Real values can be supplied
+        // later by MQTT/backend using updateSensorData({temperature, turbidity, timestamp}).
+        const sensorHistory = [];
+        const historyLimit = 3600; // client-side display buffer: up to 1 hour at 1 Hz
+        const statsDataState = document.getElementById('statsDataState');
+
+        function updateSensorData(payload) {
+            const temperature = Number(payload.temperature);
+            const turbidity = Number(payload.turbidity_adc);
+            if (!Number.isFinite(temperature) || !Number.isFinite(turbidity)) return;
+            const timestamp = payload.timestamp ? new Date(payload.timestamp) : new Date();
+            if (Number.isNaN(timestamp.getTime())) return;
+            const record = {
+                temperature,
+                turbidity,
+                timestamp
+            };
+            sensorHistory.push(record);
+            if (sensorHistory.length > historyLimit) sensorHistory.shift();
+            document.getElementById('temperature').textContent = temperature.toFixed(1);
+            document.getElementById('turbidity').textContent = turbidity.toFixed(1);
+            document.getElementById('temperatureCategory').textContent = 'Data diterima';
+            document.getElementById('turbidityCategory').textContent = 'Data diterima';
+            document.getElementById('statsTemp').innerHTML = temperature.toFixed(1) + '<span class="stat-unit">°C</span>';
+            document.getElementById('statsTurbidity').innerHTML = turbidity.toFixed(1) + '<span class="stat-unit">ADC</span>';
+            document.getElementById('statsTempTime').textContent = 'Diterima ' + timestamp.toLocaleTimeString('id-ID');
+            document.getElementById('statsTurbidityTime').textContent = 'Diterima ' + timestamp.toLocaleTimeString('id-ID');
+            document.getElementById('totalRecords').innerHTML = sensorHistory.length + '<span class="stat-unit">data</span>';
+            statsDataState.classList.add('live');
+            statsDataState.querySelector('span:last-child').textContent = 'Data sensor diterima';
+            renderStats();
+        }
+
+        function getFilteredHistory() {
+            const start = document.getElementById('filterStart').value;
+            const end = document.getElementById('filterEnd').value;
+            return sensorHistory.filter(r => {
+                const day = r.timestamp.toISOString().slice(0, 10);
+                return (!start || day >= start) && (!end || day <= end);
+            });
+        }
+
+        function drawLineChart(canvasId, data, field, unit, color) {
+            const canvas = document.getElementById(canvasId);
+            const empty = document.getElementById(canvasId + 'Empty');
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(1, rect.width * dpr);
+            canvas.height = Math.max(1, rect.height * dpr);
+            ctx.scale(dpr, dpr);
+            const w = rect.width,
+                h = rect.height;
+            ctx.clearRect(0, 0, w, h);
+            if (!data.length) {
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+            const pad = {
+                l: 42,
+                r: 12,
+                t: 12,
+                b: 30
+            };
+            const plotW = w - pad.l - pad.r,
+                plotH = h - pad.t - pad.b;
+            let values = data.map(r => r[field]);
+            let min = Math.min(...values),
+                max = Math.max(...values);
+            if (min === max) {
+                min -= 1;
+                max += 1;
+            }
+            const range = max - min;
+            // grid and y labels
+            ctx.font = '11px Segoe UI';
+            ctx.fillStyle = '#8094ab';
+            ctx.strokeStyle = 'rgba(137,161,187,.13)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = pad.t + plotH * i / 4,
+                    val = max - range * i / 4;
+                ctx.beginPath();
+                ctx.moveTo(pad.l, y);
+                ctx.lineTo(w - pad.r, y);
+                ctx.stroke();
+                ctx.fillText(val.toFixed(field === 'temperature' ? 1 : 0), 3, y + 4);
+            }
+            const xAt = i => pad.l + (data.length === 1 ? plotW / 2 : plotW * i / (data.length - 1));
+            const yAt = v => pad.t + plotH * (max - v) / range;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            data.forEach((r, i) => {
+                const x = xAt(i),
+                    y = yAt(r[field]);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            if (data.length < 40) {
+                data.forEach((r, i) => {
+                    ctx.beginPath();
+                    ctx.arc(xAt(i), yAt(r[field]), 2.8, 0, Math.PI * 2);
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                });
+            }
+            const first = data[0].timestamp,
+                last = data[data.length - 1].timestamp;
+            ctx.fillStyle = '#8094ab';
+            ctx.font = '10px Segoe UI';
+            ctx.fillText(first.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            }), pad.l, h - 8);
+            const label = last.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            const tw = ctx.measureText(label).width;
+            ctx.fillText(label, w - pad.r - tw, h - 8);
+        }
+
+        function renderStats() {
+            const filtered = getFilteredHistory();
+            drawLineChart('temperatureChart', filtered, 'temperature', '°C', '#ffb56f');
+            drawLineChart('turbidityChart', filtered, 'turbidity', 'ADC', '#58c7e5');
+            const tbody = document.getElementById('dataTableBody');
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Tidak ada data pada rentang tanggal ini.</td></tr>';
+            } else {
+                tbody.innerHTML = filtered.slice().reverse().map((r, i) => `<tr><td>${filtered.length-i}</td><td>${r.timestamp.toLocaleString('id-ID')}</td><td>${r.temperature.toFixed(2)}</td><td>${r.turbidity.toFixed(2)}</td></tr>`).join('');
+            }
+            document.getElementById('tableMeta').textContent = `Menampilkan ${filtered.length} dari ${sensorHistory.length} data (buffer lokal)`;
+            document.getElementById('totalRecords').innerHTML = sensorHistory.length + '<span class="stat-unit">data</span>';
+        }
+        document.getElementById('filterStart').addEventListener('change', renderStats);
+        document.getElementById('filterEnd').addEventListener('change', renderStats);
+        document.getElementById('clearFilters').addEventListener('click', () => {
+            document.getElementById('filterStart').value = '';
+            document.getElementById('filterEnd').value = '';
+            renderStats();
+        });
+        document.getElementById('exportCsv').addEventListener('click', () => {
+            const data = getFilteredHistory();
+            if (!data.length) {
+                alert('Belum ada data untuk diekspor.');
+                return;
+            }
+            const rows = [
+                ['No', 'Waktu', 'Suhu (C)', 'Turbidity (ADC)'], ...data.map((r, i) => [i + 1, r.timestamp.toLocaleString('id-ID'), r.temperature, r.turbidity])
+            ];
+            const csv = '\ufeff' + rows.map(row => row.map(v => '"' + String(v).replaceAll('"', '""') + '"').join(',')).join('\r\n');
+            const blob = new Blob([csv], {
+                    type: 'text/csv;charset=utf-8;'
+                }),
+                url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'iot-boat-monitor-data.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+        window.addEventListener('resize', () => {
+            if (document.getElementById('stats').classList.contains('active')) renderStats();
+        });
+        // Future MQTT/backend integration should call updateSensorData() with actual sensor readings.
+
+        // Mengambil data sensor dari backend Flask
+
+        /* ==============================
+           KONEKSI DATA SENSOR KE FLASK
+           ============================== */
+
+        let lastSensorTimestamp = null;
+
+        async function fetchSensorData() {
+            try {
+                const response = await fetch('/api/sensor');
+
+                if (!response.ok) {
+                    throw new Error('Gagal mengambil data sensor');
+                }
+
+                const data = await response.json();
+
+                if (
+                    data.timestamp !== null &&
+                    data.timestamp !== lastSensorTimestamp
+                ) {
+                    lastSensorTimestamp = data.timestamp;
+
+                    updateSensorData({
+                        temperature: data.temperature,
+                        turbidity_adc: data.turbidity_adc,
+                        timestamp: data.timestamp
+                    });
+                }
+
+            } catch (error) {
+                console.error('Koneksi backend gagal:', error);
+            }
+        }
+
+        // Memperbarui data setiap 1 detik
+        fetchSensorData();
+        setInterval(fetchSensorData, 1000);
+    </script>
+
+</body>
+
+</html>
